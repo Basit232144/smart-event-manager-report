@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}" class="text-decoration-none">Dashboard</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">New Event</li>
+                    </ol>
+                </nav>
+                <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left"></i> Back
+                </a>
+            </div>
+
+            <div class="card border-0 shadow-lg rounded-4">
+                <div class="card-header bg-primary text-white p-4 rounded-top-4">
+                    <h3 class="mb-0 fw-bold"><i class="bi bi-plus-circle me-2"></i>Create New Event</h3>
+                    <p class="small mb-0 opacity-75">Fill in the details below to launch your event</p>
+                </div>
+                
+                <div class="card-body p-4 p-md-5">
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-muted">Event Title</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-type"></i></span>
+                                <input name="title" class="form-control form-control-lg" placeholder="Enter a catchy title" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-muted">Event Category</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-tag-fill text-primary"></i></span>
+                                <select name="category" class="form-select" required>
+                                    <option value="" disabled selected>Select a category</option>
+                                    <option value="workshop">Workshop</option>
+                                    <option value="seminar">Seminar</option>
+                                    <option value="conference">Conference</option>
+                                    <option value="meetup">Meetup</option>
+                                    <option value="sports">Sports</option>
+                                    <option value="concert">Concert</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-muted">Event Venue</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-geo-alt-fill text-danger"></i></span>
+                                <input name="venue" class="form-control" placeholder="e.g. PC Hotel, Seminar Hall, or Online" required>
+                            </div>
+                            <div class="form-text small text-muted">Specify where the participants should arrive.</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-muted">Description</label>
+                            <textarea name="description" class="form-control" rows="4" placeholder="What is this event about?"></textarea>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold text-muted">Event Date & Time</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="bi bi-calendar-event"></i></span>
+                                    <input type="datetime-local" name="date" class="form-control" required>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold text-muted">Total Capacity</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="bi bi-people"></i></span>
+                                    <input type="number" name="capacity" class="form-control" placeholder="e.g. 100" min="1" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-muted">Access Type</label>
+                            <div class="d-flex gap-4 p-3 border rounded-3 bg-light">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="event_type" id="typeFree" value="free" checked>
+                                    <label class="form-check-label" for="typeFree">
+                                        <span class="badge bg-success">Free Entry</span>
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="event_type" id="typePaid" value="paid">
+                                    <label class="form-check-label" for="typePaid">
+                                        <span class="badge bg-primary">Paid Ticket</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg fw-bold shadow">
+                                <i class="bi bi-megaphone me-2"></i>Publish Event
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .rounded-4 { border-radius: 1rem !important; }
+    .rounded-top-4 { border-top-left-radius: 1rem !important; border-top-right-radius: 1rem !important; }
+    .form-control:focus, .form-select:focus { border-color: #0d6efd; box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.1); }
+    .input-group-text { border-right: none; }
+    .form-control, .form-select { border-left: none; }
+</style>
+{% endblock %}

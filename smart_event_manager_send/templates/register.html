@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+                <div class="bg-primary p-4 text-center text-white">
+                    <h3 class="fw-bold mb-0">Create Account</h3>
+                    <small class="opacity-75">Join our Smart Event Community</small>
+                </div>
+                
+                <div class="card-body p-4">
+                    <form method="POST" autocomplete="off">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Full Name</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="bi bi-person text-muted"></i></span>
+                                <input type="text" name="full_name" class="form-control bg-light border-start-0" placeholder="Enter your name" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Email Address</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="bi bi-envelope text-muted"></i></span>
+                                <input type="email" name="email" class="form-control bg-light border-start-0" placeholder="Enter your email address" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Register As</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="bi bi-briefcase text-muted"></i></span>
+                                <select name="role" class="form-select bg-light border-start-0" required>
+                                    <option value="participant">Participant (I want to join events)</option>
+                                    <option value="organizer">Organizer (I want to host events)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label small fw-bold">Password</label>
+                                <div class="input-group">
+                                    <input type="password" name="password" id="id_password" class="form-control bg-light border-end-0" placeholder="Enter your password" autocomplete="new-password" required>
+                                    <button class="btn btn-light border" type="button" onclick="togglePassword('id_password', 'icon_password')">
+                                        <i id="icon_password" class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label small fw-bold">Confirm</label>
+                                <div class="input-group">
+                                    <input type="password" name="confirm_password" id="id_confirm_password" class="form-control bg-light border-end-0" placeholder="Confirm your password" autocomplete="new-password" required>
+                                    <button class="btn btn-light border" type="button" onclick="togglePassword('id_confirm_password', 'icon_confirm_password')">
+                                        <i id="icon_confirm_password" class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 rounded-pill py-2 mt-3 shadow-sm fw-bold">
+                            Get Started <i class="bi bi-arrow-right ms-2"></i>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="card-footer bg-white border-0 text-center pb-4">
+                    <p class="mb-0 small text-muted">Already have an account? <a href="{% url 'login' %}" class="text-primary fw-bold text-decoration-none">Login</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function togglePassword(inputId, iconId) {
+        const input = document.getElementById(inputId);
+        const icon = document.getElementById(iconId);
+        if (input.type === "password") {
+            input.type = "text";
+            icon.classList.remove("bi-eye");
+            icon.classList.add("bi-eye-slash");
+        } else {
+            input.type = "password";
+            icon.classList.remove("bi-eye-slash");
+            icon.classList.add("bi-eye");
+        }
+    }
+</script>
+
+<style>
+    .rounded-4 { border-radius: 1rem !important; }
+    .input-group-text { border-color: transparent; }
+    .form-control, .form-select { border-color: transparent; }
+    .form-control:focus, .form-select:focus {
+        background-color: #fff !important;
+        border-color: #0d6efd;
+        box-shadow: none;
+    }
+</style>
+{% endblock %}

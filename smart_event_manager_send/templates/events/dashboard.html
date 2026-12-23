@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4 align-items-center">
+        <div class="col-md-7">
+            <h1 class="fw-bold text-dark mb-1">Discover Events</h1>
+            <p class="text-muted mb-3">Explore upcoming workshops, conferences, and meetups</p>
+            
+            {% if user.role == 'organizer' or user.is_staff %}
+            <a href="{% url 'create_event' %}" class="btn btn-success rounded-pill px-4 shadow-sm border-0 fw-bold">
+                <i class="bi bi-plus-circle me-2"></i>Create New Event
+            </a>
+            {% endif %}
+        </div>
+        <div class="col-md-5">
+            <form action="{% url 'dashboard' %}" method="GET" class="d-flex shadow-sm rounded-pill bg-white p-1 border mt-3 mt-md-0">
+                <input class="form-control border-0 bg-transparent ps-4 py-2 rounded-pill" 
+                       type="search" 
+                       name="q" 
+                       placeholder="Search events..." 
+                       aria-label="Search"
+                       value="{{ search_query|default:'' }}">
+                <button class="btn btn-primary rounded-pill px-4" type="submit">
+                    <i class="bi bi-search"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="mb-5 overflow-auto">
+        <div class="d-flex gap-2 pb-2">
+            <a href="{% url 'dashboard' %}" class="btn {% if not selected_category %}btn-primary{% else %}btn-outline-secondary{% endif %} rounded-pill px-4 fw-bold shadow-sm">All</a>
+            
+            {% for cat_val, cat_name in events.0.CATEGORY_CHOICES %}
+            <a href="?category={{ cat_val }}{% if search_query %}&q={{ search_query }}{% endif %}" 
+               class="btn {% if selected_category == cat_val %}btn-primary{% else %}btn-outline-secondary{% endif %} rounded-pill px-4 fw-bold shadow-sm text-capitalize">
+                {{ cat_name }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="row g-4">
+        {% for event in events %}
+        <div class="col-lg-4 col-md-6 mb-3">
+            <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden transition-all event-card {% if event.status == 'cancelled' %}opacity-75 grayscale-filter{% endif %}">
+                <div class="position-relative">
+                    <div class="bg-primary bg-opacity-10 d-flex align-items-center justify-content-center" style="height: 160px;">
+                        <i class="bi bi-calendar-check text-primary opacity-50" style="font-size: 3rem;"></i>
+                    </div>
+                    
+                    <div class="position-absolute top-0 end-0 m-3 shadow-sm">
+                        <span class="badge bg-white text-dark p-2 px-3 rounded-3 fw-bold">
+                            {{ event.date|date:"d M" }}
+                        </span>
+                    </div>
+
+                    <div class="position-absolute top-0 start-0 m-3">
+                        <span class="badge bg-dark bg-opacity-75 text-white p-2 px-3 rounded-pill text-capitalize shadow-sm" style="backdrop-filter: blur(5px);">
+                            <i class="bi bi-tag-fill me-1 small"></i> {{ event.get_category_display }}
+                        </span>
+                    </div>
+
+                    <div class="position-absolute bottom-0 start-0 m-3 d-flex flex-column gap-2">
+                        <span class="badge {% if event.event_type == 'paid' %}bg-danger{% else %}bg-success{% endif %} rounded-pill shadow-sm">
+                            {{ event.event_type|title }}
+                        </span>
+                        
+                        {% if event.status == 'cancelled' %}
+                            <span class="badge bg-danger rounded-pill shadow-sm">
+                                <i class="bi bi-x-circle me-1"></i> Cancelled
+                            </span>
+                        {% elif event.is_finished %}
+                            <span class="badge bg-secondary rounded-pill shadow-sm">Past</span>
+                        {% elif event.is_live %}
+                            <span class="badge bg-warning text-dark rounded-pill shadow-sm animate-pulse">
+                                <i class="bi bi-broadcast me-1"></i> Live
+                            </span>
+                        {% else %}
+                            <span class="badge bg-info text-white rounded-pill shadow-sm">Upcoming</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card-body p-4">
+                    <h5 class="card-title fw-bold text-dark mb-2 text-truncate">
+                        {% if event.status == 'cancelled' %}<del class="text-muted">{{ event.title }}</del>{% else %}{{ event.title }}{% endif %}
+                    </h5>
+                    <p class="card-text text-muted small mb-3">
+                        {{ event.description|truncatewords:10 }}
+                    </p>
+
+                    <div class="mb-3">
+                        <div class="d-flex align-items-center text-secondary small">
+                            <i class="bi bi-geo-alt-fill text-danger me-2"></i>
+                            <span class="text-truncate" title="{{ event.venue }}">
+                                {{ event.venue|default:"Online / TBD" }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                        <div class="small text-muted">
+                            <i class="bi bi-clock me-1 text-primary"></i> {{ event.date|time:"h:i A" }}
+                        </div>
+                        <div class="small text-muted">
+                            <i class="bi bi-people me-1 text-primary"></i> {{ event.capacity }} max
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer bg-light bg-opacity-50 border-0 p-4 pt-0">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'event_detail' event.id %}" class="btn btn-primary btn-sm fw-bold py-2 rounded-pill shadow-sm">
+                            <i class="bi bi-info-circle-fill me-2"></i>View Details
+                        </a>
+
+                        {% if user == event.organizer %}
+                        <div class="mt-2 text-center">
+                            <small class="text-uppercase fw-bold text-muted mb-2 d-block" style="font-size: 10px; letter-spacing: 1px;">Organizer Tools</small>
+                            <div class="d-flex justify-content-between bg-white p-1 rounded-pill border shadow-sm">
+                                
+<a href="{% url 'edit_event' event.id %}" class="btn btn-outline-primary border-0 rounded-circle action-btn" title="Edit">
+    <i class="bi bi-pencil-square"></i>
+</a>
+
+                                <a href="{% url 'reschedule_event' event.id %}" class="btn btn-outline-warning border-0 rounded-circle action-btn" title="Reschedule">
+                                    <i class="bi bi-calendar-event"></i>
+                                </a>
+
+                                <a href="{% url 'event_participants' event.id %}" class="btn btn-outline-info border-0 rounded-circle action-btn" title="Participants">
+                                    <i class="bi bi-people"></i>
+                                </a>
+
+                                {% if event.status != 'cancelled' %}
+                                <a href="{% url 'cancel_event' event.id %}" 
+                                   class="btn btn-outline-danger border-0 rounded-circle action-btn" 
+                                   title="Cancel Event"
+                                   onclick="return confirm('⚠️ Are you sure?')">
+                                    <i class="bi bi-trash3"></i>
+                                </a>
+                                {% else %}
+                                <span class="btn btn-light border-0 rounded-circle action-btn text-muted">
+                                    <i class="bi bi-slash-circle"></i>
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <div class="bg-white p-5 rounded-4 shadow-sm border mx-auto" style="max-width: 600px;">
+                <i class="bi bi-calendar-x text-muted display-4 opacity-50"></i>
+                <h4 class="mt-4 fw-bold text-dark">No events found</h4>
+                <p class="text-muted">Try changing your search or category filter.</p>
+                {% if user.role == 'organizer' %}
+                    <a href="{% url 'create_event' %}" class="btn btn-primary rounded-pill px-4 mt-2">Create First Event</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    .rounded-4 { border-radius: 1.25rem !important; }
+    .event-card { transition: all 0.3s cubic-bezier(.25,.8,.25,1); }
+    .event-card:hover { transform: translateY(-8px); box-shadow: 0 15px 35px rgba(0,0,0,0.1) !important; }
+    .action-btn { width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; }
+    .text-truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    
+    /* Smooth Scroll for Categories */
+    .overflow-auto::-webkit-scrollbar { display: none; }
+    .overflow-auto { -ms-overflow-style: none; scrollbar-width: none; }
+    
+    .animate-pulse {
+        animation: pulse-animation 2s infinite;
+    }
+
+    @keyframes pulse-animation {
+        0% { opacity: 1; }
+        50% { opacity: 0.6; }
+        100% { opacity: 1; }
+    }
+</style>
+{% endblock %}

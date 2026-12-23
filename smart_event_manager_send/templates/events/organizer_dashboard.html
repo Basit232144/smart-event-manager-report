@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4 mt-2">
+    
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">Organizer Dashboard</h2>
+            <p class="text-muted mb-0">Manage your events and track performance</p>
+        </div>
+        <a href="{% url 'event_create' %}" class="btn btn-primary shadow-sm px-4 py-2 rounded-pill fw-bold">
+            <i class="bi bi-plus-lg me-2"></i>Create New Event
+        </a>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-3 rounded-4 bg-white border-start border-primary border-5">
+                <div class="d-flex align-items-center">
+                    <div class="bg-primary bg-opacity-10 p-3 rounded-circle me-3">
+                        <i class="bi bi-calendar-event text-primary fs-4"></i>
+                    </div>
+                    <div>
+                        <small class="text-uppercase fw-bold text-muted small">Total Events</small>
+                        <h3 class="mb-0 fw-bold">{{ events|length }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-3 rounded-4 bg-white border-start border-success border-5">
+                <div class="d-flex align-items-center">
+                    <div class="bg-success bg-opacity-10 p-3 rounded-circle me-3">
+                        <i class="bi bi-people text-success fs-4"></i>
+                    </div>
+                    <div>
+                        <small class="text-uppercase fw-bold text-muted small">Active Status</small>
+                        <h3 class="mb-0 fw-bold">Online</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex align-items-center mb-4">
+        <h4 class="fw-bold mb-0">Your Events</h4>
+        <div class="ms-auto flex-grow-1 border-bottom ms-3 opacity-25"></div>
+    </div>
+
+    <div class="row g-4">
+        {% for event in events %}
+        <div class="col-lg-4 col-md-6">
+            <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden event-card transition-all">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between mb-3">
+                        {% with status=event.update_status_auto %}
+                        <span class="badge 
+                            {% if status == 'live' %}bg-success-soft text-success
+                            {% elif status == 'completed' %}bg-primary-soft text-primary
+                            {% elif status == 'cancelled' %}bg-danger-soft text-danger
+                            {% else %}bg-secondary-soft text-muted{% endif %} 
+                            px-3 py-2 rounded-pill small text-uppercase">
+                            <i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i> {{ status }}
+                        </span>
+                        {% endwith %}
+
+                        <small class="text-muted fw-bold">
+                            <i class="bi bi-calendar3 me-1"></i>{{ event.date|date:"M d, Y" }}
+                        </small>
+                    </div>
+
+                    <h5 class="fw-bold mb-2">{{ event.title }}</h5>
+                    <p class="text-muted small mb-4">
+                        {{ event.description|truncatewords:10 }}
+                    </p>
+
+                    <div class="d-flex gap-3 mb-4 p-2 bg-light rounded-3 text-center border">
+                        <div class="flex-fill">
+                            <small class="d-block text-muted x-small">Enrolled</small>
+                            <span class="fw-bold text-dark">{{ event.enrolled_count }}</span>
+                        </div>
+                        <div class="vr"></div>
+                        <div class="flex-fill">
+                            <small class="d-block text-muted x-small">Capacity</small>
+                            <span class="fw-bold text-dark">{{ event.capacity }}</span>
+                        </div>
+                        <div class="vr"></div>
+                        <div class="flex-fill">
+                            <small class="d-block text-muted x-small">Left</small>
+                            <span class="fw-bold {% if event.is_full %}text-danger{% else %}text-success{% endif %}">
+                                {{ event.remaining_seats }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'event_participants' event.id %}" class="btn btn-outline-info btn-sm flex-grow-1 py-2 fw-bold" title="View Attendees">
+                            <i class="bi bi-people"></i> Attendees
+                        </a>
+
+                        <a href="{% url 'reschedule_event' event.id %}" class="btn btn-outline-warning btn-sm px-3 py-2 shadow-sm" title="Reschedule Event">
+                            <i class="bi bi-calendar-range"></i>
+                        </a>
+
+                        <a href="{% url 'event_edit' event.id %}" class="btn btn-primary btn-sm px-3 py-2 shadow-sm" title="Edit Event">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+
+                        {% if event.status != 'cancelled' %}
+                        <a href="{% url 'cancel_event' event.id %}" class="btn btn-outline-danger btn-sm px-3 py-2 shadow-sm" title="Cancel Event">
+                            <i class="bi bi-trash3"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <div class="bg-white p-5 rounded-4 shadow-sm border border-dashed">
+                <i class="bi bi-calendar-plus text-muted display-4 mb-3"></i>
+                <h4 class="fw-bold">No events created yet</h4>
+                <p class="text-muted mb-4">Launch your first event and start managing participants!</p>
+                <a href="{% url 'event_create' %}" class="btn btn-primary px-4 py-2 rounded-pill fw-bold">Create Your First Event</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    .rounded-4 { border-radius: 1rem !important; }
+    .x-small { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    .bg-primary-soft { background-color: #e7f1ff; color: #0d6efd; }
+    .bg-success-soft { background-color: #e8f5e9; color: #198754; }
+    .bg-danger-soft { background-color: #fce8e8; color: #dc3545; }
+    .bg-secondary-soft { background-color: #f8f9fa; color: #6c757d; }
+    .transition-all { transition: all 0.3s ease; }
+    .event-card:hover { transform: translateY(-8px); box-shadow: 0 1rem 3rem rgba(0,0,0,.1) !important; }
+    .border-dashed { border: 2px dashed #dee2e6 !important; }
+    .vr { width: 1px; background-color: #dee2e6; height: auto; opacity: 1; }
+</style>
+{% endblock %}

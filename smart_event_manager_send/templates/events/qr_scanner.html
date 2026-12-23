@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 text-center">
+            <div class="card shadow-lg border-0 rounded-4 p-4">
+                <h2 class="fw-bold mb-3">Scan QR Code</h2>
+                <p class="text-muted">Scan the participant's ticket to mark attendance for <strong>{{ event.title }}</strong></p>
+                
+                <div id="reader" style="width: 100%; border-radius: 15px; overflow: hidden;" class="mb-4 bg-light"></div>
+                
+                <div id="result" class="mt-3"></div>
+
+<a href="{% url 'event_participants' event.id %}" class="btn btn-light rounded-pill px-4 mt-3 border">
+    <i class="bi bi-arrow-left me-2"></i>Back to Participants
+</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<script>
+    function onScanSuccess(decodedText, decodedResult) {
+        // Jab QR scan ho jaye, toh redirection logic
+        // decodedText mein enrollment ka qr_token hoga
+        window.location.href = "/mark-attendance/" + decodedText + "/";
+        
+        // Scanner ko foran stop kar dein taake duplicate scans na hon
+        if (typeof html5QrcodeScanner !== 'undefined') {
+            html5QrcodeScanner.clear();
+        }
+    }
+
+    function onScanFailure(error) {
+        // Scan failure ko handle karne ki zaroorat nahi, ye console bhar deta hai
+    }
+
+    // FIXED: 'h' ko 'H' kiya hai yahan (Html5QrcodeScanner)
+    let html5QrcodeScanner = new Html5QrcodeScanner(
+        "reader", 
+        { 
+            fps: 10, 
+            qrbox: {width: 250, height: 250},
+            aspectRatio: 1.0
+        }, 
+        /* verbose= */ false
+    );
+    
+    html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+</script>
+
+<style>
+    /* Scanner ke buttons ko styling dena */
+    #reader__dashboard_section_csr button {
+        background-color: #0d6efd !important;
+        color: white !important;
+        border-radius: 50px !important;
+        padding: 8px 20px !important;
+        border: none !important;
+        margin-top: 10px;
+        font-weight: bold;
+    }
+    #reader {
+        border: 2px dashed #ccc !important;
+    }
+    .rounded-4 { border-radius: 1.5rem !important; }
+</style>
+{% endblock %}

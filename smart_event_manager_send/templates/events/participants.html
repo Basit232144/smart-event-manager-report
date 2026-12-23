@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-primary mb-0">Event Participants</h2>
+            <p class="text-muted">Managing attendees for: <strong>{{ event.title }}</strong></p>
+        </div>
+        <div class="text-end">
+            <span class="badge bg-info text-dark p-2 px-3 shadow-sm rounded-pill mb-2 d-inline-block">
+                Total Enrolled: {{ participants|length }} / {{ event.capacity }}
+            </span>
+            <div class="d-flex gap-2 justify-content-end">
+                <a href="{% url 'qr_scanner' event.id %}" class="btn btn-dark rounded-pill px-4 shadow-sm">
+                    <i class="bi bi-qr-code-scan me-2"></i>Open QR Scanner
+                </a>
+                
+                <a href="{% url 'export_participants_csv' event.id %}" class="btn btn-success rounded-pill px-4 shadow-sm">
+                    <i class="bi bi-download me-2"></i>Download CSV
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4 py-3">#</th>
+                            <th>Participant Details</th>
+                            <th>Attendance Status</th>
+                            <th>Enrolled At</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in participants %}
+                        <tr>
+                            <td class="ps-4 text-muted fw-bold">{{ forloop.counter }}</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-sm me-3 bg-primary text-white rounded-circle d-flex justify-content-center align-items-center shadow-sm" style="width: 40px; height: 40px; font-weight: bold;">
+                                        {{ p.participant.email|slice:":1"|upper }}
+                                    </div>
+                                    <div>
+                                        <span class="fw-bold d-block text-dark">{{ p.participant.username }}</span>
+                                        <small class="text-muted">{{ p.participant.email }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                {% if p.is_present %}
+                                    <span class="badge rounded-pill bg-success-soft text-success border border-success px-3 py-2">
+                                        <i class="bi bi-check-circle-fill me-1"></i> Present
+                                        <small class="d-block text-muted" style="font-size: 0.7rem;">At: {{ p.checked_in_at|date:"h:i A" }}</small>
+                                    </span>
+                                {% else %}
+                                    <span class="badge rounded-pill bg-warning-soft text-warning border border-warning px-3 py-2">
+                                        <i class="bi bi-clock-history me-1"></i> Absent
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <small class="text-muted">{{ p.enrolled_at|date:"M d, Y" }}</small>
+                            </td>
+                            <td class="text-end pe-4">
+                                <button class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="alert('Feature coming soon: Only Admin can remove participants.')">
+                                    <i class="bi bi-trash me-1"></i> Remove
+                                </button>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-5 text-muted">
+                                <div class="py-4">
+                                    <i class="bi bi-people mb-3 d-block opacity-25" style="font-size: 3rem;"></i>
+                                    <h5 class="fw-normal">No participants joined this event yet.</h5>
+                                    <p class="small">Registrations will appear here once users enroll.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a href="{% url 'dashboard' %}" class="btn btn-link text-decoration-none text-muted p-0">
+            <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<style>
+    /* Soft colors for a modern look */
+    .bg-success-soft { background-color: #e8f5e9; }
+    .bg-warning-soft { background-color: #fff8e1; }
+    
+    .table thead th { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: #6c757d; border-bottom: none; }
+    .rounded-4 { border-radius: 1rem !important; }
+    .table-hover tbody tr:hover { background-color: #f8f9fa; }
+    
+    /* Animation for the presence badge */
+    .bg-success-soft i { animation: pulse 2s infinite; }
+    @keyframes pulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.5; }
+        100% { opacity: 1; }
+    }
+</style>
+{% endblock %}
